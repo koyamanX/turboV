@@ -84,7 +84,9 @@ module load_store_unit {
         }
     }
     func flush {
-        stqV := 0;
+        if(!commit) {
+            stqV := 0;
+        }
     }
     func commit {
         stqV := 0;

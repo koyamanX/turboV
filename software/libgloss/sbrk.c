@@ -17,3 +17,7 @@ void *_sbrk(intptr_t increment) {
 	heap += increment;
 	return (void *)(heap - increment);
 }
+
+void *sbrk(intptr_t increment) {
+	return _sbrk(increment);
+}

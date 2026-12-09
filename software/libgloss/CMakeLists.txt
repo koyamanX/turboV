@@ -1,12 +1,18 @@
 enable_language(C ASM)
-set(CMAKE_C_COMPILER /opt/riscv/bin/riscv32-unknown-elf-gcc)
-set(CMAKE_ASM_COMPILER /opt/riscv/bin/riscv32-unknown-elf-gcc)
-set(CMAKE_LINKER /opt/riscv/bin/riscv32-unknown-elf-gcc)
-set(CMAKE_C_FLAGS "-march=rv32i -mabi=ilp32 -nostartfiles -nostdlib -nostdinc -nodefaultlibs -static")
+set(CMAKE_C_COMPILER ${RISCV32_GCC})
+set(CMAKE_ASM_COMPILER ${RISCV32_GCC})
+set(CMAKE_LINKER ${RISCV32_GCC})
+set(CMAKE_C_FLAGS "-march=rv32i -mabi=ilp32 -nostartfiles -nostdlib -nostdinc -nodefaultlibs -static -ftls-model=local-exec")
+set(CMAKE_ASM_FLAGS "${CMAKE_C_FLAGS}")
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -T ${CMAKE_CURRENT_SOURCE_DIR}/link.ldS")
 
-include_directories($ENV{RISCV}/${RISCV_TOOL_PREFIX}/include)
-include_directories($ENV{RISCV}/lib/gcc/${RISCV_TOOL_PREFIX}/${RISCV_TOOL_VERSION}/include)
+execute_process(
+	COMMAND ${RISCV32_GCC} -march=rv32i -mabi=ilp32 -print-file-name=include
+	OUTPUT_VARIABLE GCC_INCLUDE_DIR
+	OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+include_directories(/usr/lib/picolibc/riscv64-unknown-elf/include)
+include_directories(${GCC_INCLUDE_DIR})
 
 add_library(libgloss_turboV STATIC
 	${CMAKE_CURRENT_SOURCE_DIR}/libgloss_turboV.c

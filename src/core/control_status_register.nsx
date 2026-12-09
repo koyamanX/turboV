@@ -58,13 +58,17 @@ module control_status_register {
         wbuf                := 0;
     }
 	func req_flush {
-		wbuf := 0;
+		if(!req_reset && !req_trap && !req_mret) {
+			wbuf := 0;
+		}
 	}
     func req_trap {
         mstatus_t wire req_trap_xstatus;
         mtvec_t wire req_trap_xtvec;
 
-        wbuf := 0;
+        if(!req_reset && !req_mret) {
+            wbuf := 0;
+        }
         any {
             ((mode == MACHINE) || (mode == USER)): {
                 if(req_commit && wbuf.valid && wbuf.ptr == req_commit_ptr && wbuf.addr == MSTATUS) {
@@ -97,7 +101,9 @@ module control_status_register {
         mstatus_t wire req_mret_mstatus;
         mepc_t wire req_mret_mepc;
 
-        wbuf := 0;
+        if(!req_reset && !req_trap) {
+            wbuf := 0;
+        }
         if(req_commit && wbuf.valid && wbuf.ptr == req_commit_ptr && wbuf.addr == MSTATUS) {
             req_mret_mstatus = wbuf.data;
         } else {
@@ -190,7 +196,7 @@ module control_status_register {
                 return mtvec;
             }
             (mode >= MACHINE) && (req_read_csr_num == MIP): {
-                return mip | (req_timer_interrupt_req_hart0 << 7) | (req_software_interrupt_req_hart0 << 3);
+                return mip | (32'(req_timer_interrupt_req_hart0) << 7) | (32'(req_software_interrupt_req_hart0) << 3);
             }
             (mode >= MACHINE) && (req_read_csr_num == MIE): {
                 return mie;
@@ -245,16 +251,18 @@ module control_status_register {
 
         req_write_wbuf_age = PTR2AGE(wbuf.ptr, req_write_rob_head_ptr);
         req_write_age = PTR2AGE(req_write_ptr, req_write_rob_head_ptr);
-        if(~wbuf.valid) {
-            wbuf.valid := 1;
-            wbuf.addr := req_write_addr;
-            wbuf.data := req_write_data;
-            wbuf.ptr := req_write_ptr;
-        } else if(wbuf.valid && req_write_wbuf_age > req_write_age) {
-            wbuf.valid := 1;
-            wbuf.addr := req_write_addr;
-            wbuf.data := req_write_data;
-            wbuf.ptr := req_write_ptr;
+        if(!req_reset && !req_flush && !req_trap && !req_mret && !req_commit) {
+            if(~wbuf.valid) {
+                wbuf.valid := 1;
+                wbuf.addr := req_write_addr;
+                wbuf.data := req_write_data;
+                wbuf.ptr := req_write_ptr;
+            } else if(wbuf.valid && req_write_wbuf_age > req_write_age) {
+                wbuf.valid := 1;
+                wbuf.addr := req_write_addr;
+                wbuf.data := req_write_data;
+                wbuf.ptr := req_write_ptr;
+            }
         }
         any {
                 (mode >= MACHINE) && (req_write_addr == MISA): return misa;
@@ -283,7 +291,9 @@ module control_status_register {
         mie_t wire req_commit_xie;
 
         if(wbuf.valid && wbuf.ptr == req_commit_ptr) {
-            wbuf.valid := 0;
+            if(!req_reset && !req_flush && !req_trap && !req_mret) {
+                wbuf.valid := 0;
+            }
             any {
                 (mode >= MACHINE) && (wbuf.addr == MISA): {
                     // nop

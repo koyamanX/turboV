@@ -71,12 +71,12 @@ module uart {
     func wb_slave_if.req_read {
 		any {
 			wb_slave_if.req_addr == UART_BASE+TXDATA: wb_slave_if.rsp_valid({32'(1'b0), tx_fifo.full_o, 31'(1'b0)});
-			wb_slave_if.req_addr == UART_BASE+RXDATA && !rx_fifo.empty_o: wb_slave_if.rsp_valid(rx_fifo.empty_o<<31 | rx_fifo.req_pop());
-			wb_slave_if.req_addr == UART_BASE+RXDATA && rx_fifo.empty_o: wb_slave_if.rsp_valid(rx_fifo.empty_o<<31);
+			wb_slave_if.req_addr == UART_BASE+RXDATA && !rx_fifo.empty_o: wb_slave_if.rsp_valid((64'(rx_fifo.empty_o)<<31) | 64'(rx_fifo.req_pop()));
+			wb_slave_if.req_addr == UART_BASE+RXDATA && rx_fifo.empty_o: wb_slave_if.rsp_valid(64'(rx_fifo.empty_o)<<31);
 			wb_slave_if.req_addr == UART_BASE+TXCTRL: wb_slave_if.rsp_valid(txctrl);
 			wb_slave_if.req_addr == UART_BASE+RXCTRL: wb_slave_if.rsp_valid(rxctrl);
 			wb_slave_if.req_addr == UART_BASE+IE: wb_slave_if.rsp_valid(ie);
-			wb_slave_if.req_addr == UART_BASE+IP: wb_slave_if.rsp_valid(rxwm_interrupt<<1 | txwm_interrupt);
+			wb_slave_if.req_addr == UART_BASE+IP: wb_slave_if.rsp_valid((64'(rxwm_interrupt)<<1) | 64'(txwm_interrupt));
 			wb_slave_if.req_addr == UART_BASE+DIV: wb_slave_if.rsp_valid(div);
 		}
 	}

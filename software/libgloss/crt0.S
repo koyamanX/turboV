@@ -28,12 +28,15 @@ _start:
 	csrwi mstatus, 0
 	la t0, _trap_vector
 	csrw mtvec, t0
+	la tp, _tls_base
 	la t0, _bss_start
 	la t1, _bss_end
+	bgeu t0, t1, _clear_bss_done
 _clear_bss:
 	sw zero, 0(t0)
 	add t0, t0, 4
 	bltu t0, t1, _clear_bss
+_clear_bss_done:
 .extern main
 .extern exit
 	li t0, 0

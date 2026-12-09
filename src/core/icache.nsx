@@ -131,8 +131,8 @@ module icache {
                     goto allocate_done;
                 } else {
                     allocate_count++;
+                    goto allocate_bus_req;
                 }
-                goto allocate_bus_req;
             }
         }
         state allocate_done {

@@ -4,7 +4,15 @@ project(turboV)
 enable_testing()
 include(CTest)
 
-set(NSL2VL nsl2vl)
+if(DEFINED ENV{NSXC} AND NOT "$ENV{NSXC}" STREQUAL "" AND EXISTS "$ENV{NSXC}")
+	set(NSXC "$ENV{NSXC}" CACHE FILEPATH "Path to nsxc compiler" FORCE)
+endif()
+if(NOT NSXC)
+	find_program(NSXC nsxc
+		PATHS "${CMAKE_SOURCE_DIR}/../../build"
+		REQUIRED
+	)
+endif()
 set(IVERILOG iverilog)
 set(VERILATOR verilator)
 set(GTKWAVE gtkwave)
@@ -12,62 +20,62 @@ set(RISCV_TOOL_PREFIX riscv32-unknown-elf)
 set(RISCV_TOOL_VERSION 11.1.0)
 set(INSTALL_DIR release)
 
-list(APPEND NSL_INCLUDE
-	"-I${CMAKE_BINARY_DIR}/src/"
+find_program(RISCV32_GCC ${RISCV_TOOL_PREFIX}-gcc PATHS /tmp/bin ENV PATH REQUIRED)
+set(EXTRA_HOST_INC "")
+if(EXISTS "/tmp/host-tools/root/usr/include")
+	set(EXTRA_HOST_INC "-I/tmp/host-tools/root/usr/include")
+endif()
+
+list(APPEND NSX_INCLUDE
+	"-I${CMAKE_BINARY_DIR}/src"
 	"-I${CMAKE_SOURCE_DIR}/src/core"
 	"-I${CMAKE_SOURCE_DIR}/src/integration"
 	"-I${CMAKE_SOURCE_DIR}/src/wishbone"
-	"-I${CMAKE_CURRENT_SOURCE_DIR}"
+	"-I${CMAKE_SOURCE_DIR}"
 )
-set(NSL_FLAGS "-O2 -DENABLE_DEBUG")
+set(NSX_FLAGS
+	"--reset-polarity" "active-high"
+	"-DENABLE_DEBUG"
+)
 set(IVERILOG_FLAGS "")
 set(VERILATOR_FLAGS "")
 set(GTKWAVE_FLAGS "")
-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DENABLE_DEBUG -O3")
-# add_nsl_target("src" "out")
-# or
-# add_nsl_target("src" "out" "depends")
-function(add_nsl_target input output)
-	#string(REGEX "[.]nsl$" ".v" vfile ${input})
-	execute_process(
-		COMMAND cpp -MM ${input} ${NSL_INCLUDE}
-		COMMAND sed -e "1d"
-		COMMAND sed "s/ //"
-		OUTPUT_VARIABLE nsl_depends
-	)
-#string(REPLACE " \\\n" ";" nsl_depends_list ${nsl_depends})
-	list(APPEND nsl_depends_list ${ARGN})
+set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -DENABLE_DEBUG -O3 ${EXTRA_HOST_INC}")
+
+set_property(GLOBAL PROPERTY TURBOV_NSX_SOURCES "")
+file(GLOB_RECURSE TURBOV_NSX_HEADERS "${CMAKE_SOURCE_DIR}/src/*.h")
+
+function(add_nsx_module group_var input)
+	set_property(GLOBAL APPEND PROPERTY TURBOV_NSX_SOURCES "${input}")
+	get_filename_component(stem "${input}" NAME_WE)
+	set(stamp "${CMAKE_CURRENT_BINARY_DIR}/${stem}.nsx.checked")
 	add_custom_command(
-		OUTPUT ${output}
-		COMMAND nsl2vl ${NSL_FLAGS} ${NSL_INCLUDE} ${input} -o ${output}
-		#DEPENDS ${nsl_depends_list}
+		OUTPUT "${stamp}"
+		COMMAND "${NSXC}" ${NSX_FLAGS} ${NSX_INCLUDE} --check "${input}"
+		COMMAND "${CMAKE_COMMAND}" -E touch "${stamp}"
+		DEPENDS "${input}" ${TURBOV_NSX_HEADERS} "${CMAKE_BINARY_DIR}/src/version.h" "${NSXC}"
+		COMMENT "Checking NSX module ${input}"
 	)
-	install(FILES ${output}
-		PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
-		CONFIGURATIONS Debug Release
-		RUNTIME DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/verilog
-	)
+	set(${group_var} ${${group_var}} "${stamp}" PARENT_SCOPE)
 endfunction()
 
-function(add_nsl_test target input output)
-	execute_process(
-		COMMAND cpp -MM ${input} ${NSL_INCLUDE}
-		COMMAND sed -e "1d"
-		COMMAND sed "s/ //"
-		OUTPUT_VARIABLE nsl_depends
-	)
-	string(REPLACE " \\\n" ";" nsl_depends_list ${nsl_depends})
-	list(APPEND nsl_depends_list ${ARGN})
+function(add_nsx_bundle top_module output target_mode)
+	get_property(bundle_sources GLOBAL PROPERTY TURBOV_NSX_SOURCES)
+	list(APPEND bundle_sources ${ARGN})
+	list(REMOVE_DUPLICATES bundle_sources)
 	add_custom_command(
-		OUTPUT ${output}
-		COMMAND nsl2vl ${NSL_FLAGS} ${NSL_INCLUDE} -verisim2 -target ${target} ${input} -o ${output}
-		#DEPENDS ${nsl_depends_list}
+		OUTPUT "${output}"
+		COMMAND "${NSXC}" ${NSX_FLAGS} --target "${target_mode}" ${NSX_INCLUDE} --top "${top_module}" --output "${output}" ${bundle_sources}
+		DEPENDS ${bundle_sources} ${TURBOV_NSX_HEADERS} "${CMAKE_BINARY_DIR}/src/version.h" "${NSXC}"
+		COMMENT "Generating SystemVerilog ${output} (--target ${target_mode})"
 	)
 endfunction()
 
 list(APPEND verilator_flags
 	"-cc"
+	"-sv"
 	"-Wno-lint"
+	"-Wno-UNOPTFLAT"
 	"--trace"
 	"--trace-underscore"
 	"-Wno-TIMESCALEMOD"
@@ -88,22 +96,25 @@ list(APPEND verilator_include
 list(APPEND CXX_FLAGS
 	"-I${CMAKE_BINARY_DIR}/src/"
 	"-I${CMAKE_SOURCE_DIR}/tests/common"
-	"-I/usr/src/googletest/googletest/include"
 	"-O3"
 )
-set(LDFLAGS "-lgtest -lpthread")
+if(EXTRA_HOST_INC)
+	list(APPEND CXX_FLAGS "${EXTRA_HOST_INC}")
+endif()
+string(JOIN " " CXX_FLAGS_STR ${CXX_FLAGS})
+set(LDFLAGS "-lpthread")
 
 function(add_verilator module_name)
 	add_custom_target(V${module_name} ALL
-		COMMAND verilator ${verilator_flags} ${verilator_include} *.v --top-module ${module_name} --exe ${CMAKE_CURRENT_SOURCE_DIR}/${module_name}.cpp -CFLAGS ${CXX_FLAGS} -LDFLAGS ${LDFLAGS}
-		COMMAND cd ${CMAKE_CURRENT_BINARY_DIR}/obj_dir && make -f V${module_name}.mk V${module_name} -j$(nproc)
+		COMMAND verilator ${verilator_flags} ${verilator_include} ${CMAKE_CURRENT_BINARY_DIR}/${module_name}.sv --top-module ${module_name} --exe ${CMAKE_CURRENT_SOURCE_DIR}/${module_name}.cpp -CFLAGS "${CXX_FLAGS_STR}" -LDFLAGS "${LDFLAGS}"
+		COMMAND cd ${CMAKE_CURRENT_BINARY_DIR}/obj_dir && $(MAKE) -f V${module_name}.mk V${module_name} -j$$(nproc)
 		DEPENDS
-			${CMAKE_CURRENT_BINARY_DIR}/${module_name}.v
+			${CMAKE_CURRENT_BINARY_DIR}/${module_name}.sv
 			${ARGN}
 	)
 endfunction()
 
-function(export_nsl_headers dirname)
+function(export_nsx_headers dirname)
 	file(GLOB HEADERS ${CMAKE_CURRENT_SOURCE_DIR}/*.h)
 	install(FILES ${HEADERS}
 		PERMISSIONS OWNER_READ OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE

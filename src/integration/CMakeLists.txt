@@ -1,13 +1,10 @@
-add_nsl_target(${CMAKE_CURRENT_SOURCE_DIR}/ram64x8K.nsl ${CMAKE_CURRENT_BINARY_DIR}/ram64x8K.v)
-add_nsl_target(${CMAKE_CURRENT_SOURCE_DIR}/rom64x2K.nsl ${CMAKE_CURRENT_BINARY_DIR}/rom64x2K.v)
-add_nsl_target(${CMAKE_CURRENT_SOURCE_DIR}/clint.nsl ${CMAKE_CURRENT_BINARY_DIR}/clint.v)
-add_nsl_target(${CMAKE_CURRENT_SOURCE_DIR}/uart.nsl ${CMAKE_CURRENT_BINARY_DIR}/uart.v)
+set(INTEGRATION_CHECKS "")
+add_nsx_module(INTEGRATION_CHECKS ${CMAKE_CURRENT_SOURCE_DIR}/ram64x8K.nsx)
+add_nsx_module(INTEGRATION_CHECKS ${CMAKE_CURRENT_SOURCE_DIR}/rom64x2K.nsx)
+add_nsx_module(INTEGRATION_CHECKS ${CMAKE_CURRENT_SOURCE_DIR}/clint.nsx)
+add_nsx_module(INTEGRATION_CHECKS ${CMAKE_CURRENT_SOURCE_DIR}/uart.nsx)
 
 add_custom_target(integration
-    DEPENDS
-        ${CMAKE_CURRENT_BINARY_DIR}/ram64x8K.v
-        ${CMAKE_CURRENT_BINARY_DIR}/rom64x2K.v
-        ${CMAKE_CURRENT_BINARY_DIR}/clint.v
-        ${CMAKE_CURRENT_BINARY_DIR}/uart.v
+    DEPENDS ${INTEGRATION_CHECKS}
 )
-export_nsl_headers(integration)
+export_nsx_headers(integration)

@@ -3,7 +3,18 @@
 #include <stdio.h>
 #include <dis-asm.h>
 #include <stdbool.h>
+#include <stdarg.h>
 #include <stdlib.h>
+
+static int fprintf_styled_func(void *stream, enum disassembler_style style,
+                               const char *format, ...) {
+    (void)style;
+    va_list va;
+    va_start(va, format);
+    vfprintf((FILE *)stream, format, va);
+    va_end(va);
+    return 0;
+}
 
 int main(int argc, char **argv) {
     disassembler_ftype disasm = NULL;
@@ -15,7 +26,7 @@ int main(int argc, char **argv) {
     ssize_t nread = 0;
     size_t len = 0;
 
-    init_disassemble_info(&disasm_info, stdout, (fprintf_ftype) fprintf);
+    init_disassemble_info(&disasm_info, stdout, (fprintf_ftype) fprintf, fprintf_styled_func);
     disasm_info.arch = bfd_arch_riscv;
     disasm_info.mach = bfd_mach_riscv32;
     disasm_info.buffer_length = 0x4;

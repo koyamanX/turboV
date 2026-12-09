@@ -4,9 +4,10 @@ ExternalProject_Add(
     GIT_REPOSITORY https://github.com/riscv-software-src/riscv-tests
     GIT_TAG 7530d52174988076c182a9e6cd43eca7a574925f
     INSTALL_DIR ${CMAKE_BINARY_DIR}/Debug/
-    CONFIGURE_COMMAND <SOURCE_DIR>/configure --prefix=<INSTALL_DIR>
-    BUILD_COMMAND make XLEN=32
-    INSTALL_COMMAND make install
+    CONFIGURE_COMMAND ${CMAKE_COMMAND} -E env PATH=/tmp/bin:$ENV{PATH} <SOURCE_DIR>/configure --prefix=<INSTALL_DIR>
+    BUILD_COMMAND ${CMAKE_COMMAND} -E env PATH=/tmp/bin:$ENV{PATH} make isa XLEN=32 -j8
+    INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory <INSTALL_DIR>/share/riscv-tests/isa
+        COMMAND find isa -maxdepth 1 -type f ! -name Makefile -exec install -p -m 644 -t <INSTALL_DIR>/share/riscv-tests/isa {} +
 )
 add_subdirectory(software_interrupt_test)
 add_subdirectory(timer_interrupt_test)

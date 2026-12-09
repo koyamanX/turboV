@@ -116,7 +116,7 @@ module turboV {
             ifu.reset();
             csr.req_reset();
             freelist.req_reset();
-            generate(i_ = 0; i_ < NUMBER_OF_FREE_LIST; i_++) {
+            generate(i_ = 0; i_ < 32; i_++) {
                 register_map_table[i_] := i_;
             }
             generate(i_ = 0; i_ < 64; i_++) {
@@ -833,7 +833,7 @@ module turboV {
         }
     }
 	func rob.req_update_instret {
-		csr.req_update_instret(rob.req_update_instret);
+		csr.req_update_instret(rob.req_update_instret_cnt);
 	}
 #ifdef ENABLE_DEBUG
     func rob.debug_commit0 {

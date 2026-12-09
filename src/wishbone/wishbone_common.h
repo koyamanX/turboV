@@ -12,7 +12,7 @@
         slave: WISHBONE slave
         syscon: WISHBONE syscon
 */
-#define WISHBONE_P2P(master, slave, syscon) { \
+#define WISHBONE_P2P(master, slave, syscon) \
     master.CLK_I = syscon.CLK_O; master.RST_I = syscon.RST_O; \
     slave.CLK_I = syscon.CLK_O; slave.RST_I = syscon.RST_O; \
     slave.ADR_I = master.ADR_O; slave.SEL_I = master.SEL_O; \
@@ -20,16 +20,16 @@
     func master.CYC_O slave.CYC_I(); func master.STB_O slave.STB_I(); \
     func master.WE_O slave.WE_I(); func master.LOCK_O slave.LOCK_I(); \
     func slave.ACK_O master.ACK_I(); func slave.STALL_O master.STALL_I(); \
-    func slave.ERR_O master.ERR_I(); func slave.RTY_O master.RTY_I(); }
+    func slave.ERR_O master.ERR_I(); func slave.RTY_O master.RTY_I()
 
-#define WISHBONE_SLAVE_IF(slave) { \
+#define WISHBONE_SLAVE_IF(slave) \
     slave.CLK_I = CLK_I; slave.RST_I = RST_I; \
     slave.ADR_I = ADR_I; slave.SEL_I = SEL_I; \
     slave.DAT_I = DAT_I; DAT_O = slave.DAT_O; \
     func WE_I slave.WE_I(); func CYC_I slave.CYC_I(); \
     func STB_I slave.STB_I(); func LOCK_I slave.LOCK_I(); \
     func slave.ACK_O ACK_O(); func slave.STALL_O STALL_O(); \
-    func slave.ERR_O ERR_O(); func slave.RTY_O RTY_O(); }
+    func slave.ERR_O ERR_O(); func slave.RTY_O RTY_O()
 
 #define WISHBONE_GEN_SLAVE_IF(AWIDTH, DWIDTH, SWIDTH) \
     input CLK_I; input RST_I; \
@@ -42,14 +42,14 @@
 
 #define WISHBONE_GEN_SLAVE_TAG_IF()
 
-#define WISHBONE_MASTER_IF(master) { \
+#define WISHBONE_MASTER_IF(master) \
     master.CLK_I = CLK_I; master.RST_I = RST_I; \
     ADR_O = master.ADR_O; SEL_O = master.SEL_O; \
     master.DAT_I = DAT_I; DAT_O = master.DAT_O; \
     func master.CYC_O CYC_O(); func master.STB_O STB_O(); \
     func master.WE_O WE_O(); func master.LOCK_O LOCK_O(); \
     func ACK_I master.ACK_I(); func ERR_I master.ERR_I(); \
-    func RTY_I master.RTY_I(); func STALL_I master.STALL_I(); }
+    func RTY_I master.RTY_I(); func STALL_I master.STALL_I()
 
 #define WISHBONE_GEN_MASTER_IF(AWIDTH, DWIDTH, SWIDTH) \
     input CLK_I; input RST_I; \

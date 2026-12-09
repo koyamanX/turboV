@@ -44,15 +44,30 @@ module turboVSim {
     core.CLK_I = wb_syscon.CLK_O;
     core.RST_I = wb_syscon.RST_O;
 
+    func core.CYC_O {
+        wb_slave_if.CYC_I();
+        wb_rom.CYC_I();
+        wb_clint.CYC_I();
+        wb_uart.CYC_I();
+    }
+    func core.WE_O {
+        wb_slave_if.WE_I();
+        wb_rom.WE_I();
+        wb_clint.WE_I();
+        wb_uart.WE_I();
+    }
+    func core.LOCK_O {
+        wb_slave_if.LOCK_I();
+        wb_rom.LOCK_I();
+        wb_clint.LOCK_I();
+        wb_uart.LOCK_I();
+    }
+
     wb_slave_if.CLK_I = wb_syscon.CLK_O;
     wb_slave_if.RST_I = wb_syscon.RST_O;
     wb_slave_if.ADR_I = core.ADR_O;
     wb_slave_if.SEL_I = core.SEL_O;
     wb_slave_if.DAT_I = core.DAT_O;
-    func core.CYC_O wb_slave_if.CYC_I();
-    //func core.STB_O wb_slave_if.STB_I();
-    func core.WE_O wb_slave_if.WE_I();
-    func core.LOCK_O wb_slave_if.LOCK_I();
     func wb_slave_if.ACK_O {
         core.DAT_I = wb_slave_if.DAT_O;
         core.ACK_I();
@@ -66,10 +81,6 @@ module turboVSim {
     wb_rom.ADR_I = core.ADR_O;
     wb_rom.SEL_I = core.SEL_O;
     wb_rom.DAT_I = core.DAT_O;
-    func core.CYC_O wb_rom.CYC_I();
-    //func core.STB_O wb_rom.STB_I();
-    func core.WE_O wb_rom.WE_I();
-    func core.LOCK_O wb_rom.LOCK_I();
     func wb_rom.ACK_O {
         core.DAT_I = wb_rom.DAT_O;
         core.ACK_I();
@@ -83,10 +94,6 @@ module turboVSim {
     wb_clint.ADR_I = core.ADR_O;
     wb_clint.SEL_I = core.SEL_O;
     wb_clint.DAT_I = core.DAT_O;
-    func core.CYC_O wb_clint.CYC_I();
-    //func core.STB_O wb_clint.STB_I();
-    func core.WE_O wb_clint.WE_I();
-    func core.LOCK_O wb_clint.LOCK_I();
     func wb_clint.ACK_O {
         core.DAT_I = wb_clint.DAT_O;
         core.ACK_I();
@@ -100,10 +107,6 @@ module turboVSim {
     wb_uart.ADR_I = core.ADR_O;
     wb_uart.SEL_I = core.SEL_O;
     wb_uart.DAT_I = core.DAT_O;
-    func core.CYC_O wb_uart.CYC_I();
-    //func core.STB_O wb_uart.STB_I();
-    func core.WE_O wb_uart.WE_I();
-    func core.LOCK_O wb_uart.LOCK_I();
     func wb_uart.ACK_O {
         core.DAT_I = wb_uart.DAT_O;
         core.ACK_I();

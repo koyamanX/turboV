@@ -18,7 +18,7 @@ module rom64x2K {
         0x80000337,               //0x14: lui     t1,0x80000
         0x30029073,               //0x1c: csrw    mstatus,t0
         0x00000313,               //0x24: li      t1,0
-        0x0x00006f                //0x2c: j       2c <_trap>
+        0x0000006f                //0x2c: j       2c <_trap>
     };
 
     func reset {

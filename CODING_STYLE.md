@@ -5,9 +5,9 @@
 ## File naming
 
 - Use snake case of its module name.
-- Extension of NSL module should be '.nsl'.
-- Extension of header of NSL module should be '.h'.
-- Extension of parameterilze module which included from NSL module should be '.inc'.
+- Extension of NSX module should be '.nsx'.
+- Extension of header of NSX module should be '.h'.
+- Extension of parameterilze module which included from NSX module should be '.inc'.
 
 ### Indentation
 

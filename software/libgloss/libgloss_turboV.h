@@ -24,7 +24,5 @@ int sys_gettimeofday(struct timeval *tv, struct timezone *tz);
 ssize_t sys_read(int fd, void *buf, size_t count);
 
 #include <errno.h>
-#undef errno
-extern int errno;
 
 #endif

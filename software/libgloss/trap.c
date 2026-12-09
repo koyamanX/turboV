@@ -1,5 +1,24 @@
 #include "libgloss_turboV.h"
+#if defined(__has_include) && __has_include(<machine/syscall.h>)
 #include <machine/syscall.h>
+#else
+#define SYS_faccessat    48
+#define SYS_openat       56
+#define SYS_close        57
+#define SYS_lseek        62
+#define SYS_read         63
+#define SYS_write        64
+#define SYS_fstatat      79
+#define SYS_fstat        80
+#define SYS_exit         93
+#define SYS_gettimeofday 169
+#define SYS_open         1024
+#define SYS_link         1025
+#define SYS_unlink       1026
+#define SYS_access       1033
+#define SYS_stat         1038
+#define SYS_lstat        1039
+#endif
 #include <stdint.h>
 
 int32_t syscall(int32_t arg0, int32_t arg1, int32_t arg2, int32_t arg3, int32_t arg4, int32_t arg5, int32_t arg6, int32_t syscall_id) {

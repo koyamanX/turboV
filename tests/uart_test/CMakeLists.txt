@@ -1,10 +1,11 @@
 set(test_name uart_test)
 
 enable_language(C ASM)
-set(CMAKE_C_COMPILER /opt/riscv/bin/riscv32-unknown-elf-gcc)
-set(CMAKE_ASM_COMPILER /opt/riscv/bin/riscv32-unknown-elf-gcc)
-set(CMAKE_LINKER /opt/riscv/bin/riscv32-unknown-elf-gcc)
+set(CMAKE_C_COMPILER ${RISCV32_GCC})
+set(CMAKE_ASM_COMPILER ${RISCV32_GCC})
+set(CMAKE_LINKER ${RISCV32_GCC})
 set(CMAKE_C_FLAGS "-march=rv32i -mabi=ilp32 -nostartfiles -nostdlib -nostdinc -nodefaultlibs")
+set(CMAKE_ASM_FLAGS "${CMAKE_C_FLAGS}")
 set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -T ${CMAKE_CURRENT_SOURCE_DIR}/${test_name}.ldS")
 
 add_executable(${test_name}.elf
